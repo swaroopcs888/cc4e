@@ -1,10 +1,16 @@
-# Loyalty Program Dashboard
+# Loyalty Program Dashboard & Coffee Personality Quiz
 
 ## Quick Start
 
+### Dashboard
 1. Open `loyalty-program-dashboard.html` in any browser
 2. No server or dependencies required - works offline
 3. Uses Chart.js via CDN (needs internet for first load, then cached)
+
+### Coffee Personality Quiz
+1. Open `coffee-personality-quiz.html` in any browser
+2. Works standalone (offline) or connects to mock API for stats
+3. Mobile-first design, optimized for sharing
 
 ## Live Data Integration
 
@@ -260,3 +266,119 @@ Tested in:
 - Edge 90+
 
 Mobile responsive - works on tablets for on-the-go updates.
+
+---
+
+## Coffee Personality Quiz
+
+The quiz helps Basecamp Rewards members discover their coffee personality, driving engagement and personalization.
+
+### Quiz Flow
+
+```
+[Intro] → [Q1] → [Q2] → [Q3] → [Q4] → [Q5] → [Results]
+```
+
+### Personality Types
+
+| Personality | Icon | Tagline |
+|-------------|------|---------|
+| Bold Explorer | 🧭 | "Life's too short for boring coffee." |
+| Smooth Operator | ☕ | "Refined taste, effortless style." |
+| Sweet Escape | 🧁 | "Coffee is a treat, not a chore." |
+| Early Riser | ⚡ | "First in, fully charged." |
+| Cozy Regular | 🏠 | "Your local, your people, your place." |
+
+### Quiz API Endpoints
+
+#### Submit Quiz Results
+```
+POST /v1/quiz/submit
+```
+
+Request:
+```json
+{
+  "memberId": "anonymous-1705765432123",
+  "personality": "boldExplorer",
+  "answers": [0, 2, 1, 0, 0],
+  "timestamp": "2026-01-20T10:30:00.000Z"
+}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "personality": "boldExplorer",
+  "totalQuizTakers": 4524
+}
+```
+
+#### Get Member's Results
+```
+GET /v1/quiz/results/:memberId
+```
+
+Response:
+```json
+{
+  "memberId": "anonymous-1705765432123",
+  "personality": "boldExplorer",
+  "timestamp": "2026-01-20T10:30:00.000Z"
+}
+```
+
+#### Get Quiz Statistics
+```
+GET /v1/quiz/stats
+```
+
+Response:
+```json
+{
+  "totalQuizTakers": 4524,
+  "completionRate": 79,
+  "socialShares": 847,
+  "distribution": {
+    "boldExplorer": 995,
+    "smoothOperator": 859,
+    "sweetEscape": 950,
+    "earlyRiser": 769,
+    "cozyRegular": 950
+  }
+}
+```
+
+### Scoring Logic
+
+- Each question has 5 answers, each mapping to one personality
+- Answering adds 1 point to the corresponding personality
+- Highest score wins
+- Tie-breaker: Question 4 (flavor preference) determines winner
+
+### Share Functionality
+
+Users can share their results via:
+- Copy to clipboard
+- Twitter/X
+- Facebook
+
+Share text format:
+```
+I'm a Bold Explorer! 🧭 "Life's too short for boring coffee."
+Discover your coffee personality at Basecamp Rewards.
+```
+
+### Running with Mock API
+
+1. Start the mock server:
+   ```bash
+   node mock-api-server.js
+   ```
+
+2. Open `coffee-personality-quiz.html` in your browser
+
+3. Complete the quiz - results will be submitted to the API
+
+4. Check server logs for submission confirmations

@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover Your Coffee Personality - Basecamp Rewards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 480px;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        /* Screen management */
+        .screen {
+            display: none;
+            padding: 32px 24px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Intro Screen */
+        .intro-screen {
+            text-align: center;
+            padding: 48px 24px;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .intro-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .intro-tagline {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 32px;
+        }
+
+        .start-btn {
+            width: 100%;
+            padding: 16px 32px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+            background: #10b981;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .start-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .start-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Question Screen */
+        .question-screen {
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #e5e5e5;
+            border-radius: 2px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 24px;
+            line-height: 1.3;
+            animation: slideIn 0.3s ease;
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .answer-btn {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 16px;
+            text-align: left;
+            color: #333;
+            background: #f9fafb;
+            border: 2px solid #e5e5e5;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 56px;
+            display: flex;
+            align-items: center;
+        }
+
+        .answer-btn:hover {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .answer-btn:active,
+        .answer-btn.selected {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+
+        /* Results Screen */
+        .results-screen {
+            text-align: center;
+            padding: 32px 24px 40px;
+        }
+
+        .result-header {
+            margin-bottom: 24px;
+        }
+
+        .personality-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .personality-name {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .personality-tagline {
+            font-size: 18px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .result-description {
+            font-size: 16px;
+            color: #444;
+            line-height: 1.7;
+            margin-bottom: 32px;
+            text-align: left;
+            padding: 0 8px;
+        }
+
+        .drinks-section {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .drinks-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .drinks-list {
+            list-style: none;
+        }
+
+        .drinks-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e5e5;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .drinks-list li:last-child {
+            border-bottom: none;
+        }
+
+        .drinks-list li::before {
+            content: "•";
+            color: #10b981;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .discovery-section {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+
+        .discovery-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #92400e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .discovery-text {
+            font-size: 15px;
+            color: #78350f;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .share-btn {
+            width: 100%;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+            background: #10b981;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .share-btn:hover {
+            background: #059669;
+        }
+
+        .retake-btn {
+            width: 100%;
+            padding: 14px 24px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #666;
+            background: transparent;
+            border: 2px solid #e5e5e5;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .retake-btn:hover {
+            border-color: #d1d5db;
+            background: #f9fafb;
+        }
+
+        /* Quiz stats */
+        .quiz-stats {
+            font-size: 13px;
+            color: #888;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        /* Personality-specific colors */
+        .personality-boldExplorer .personality-name { color: #dc2626; }
+        .personality-smoothOperator .personality-name { color: #2563eb; }
+        .personality-sweetEscape .personality-name { color: #db2777; }
+        .personality-earlyRiser .personality-name { color: #d97706; }
+        .personality-cozyRegular .personality-name { color: #059669; }
+
+        .personality-boldExplorer .drinks-list li::before { color: #dc2626; }
+        .personality-smoothOperator .drinks-list li::before { color: #2563eb; }
+        .personality-sweetEscape .drinks-list li::before { color: #db2777; }
+        .personality-earlyRiser .drinks-list li::before { color: #d97706; }
+        .personality-cozyRegular .drinks-list li::before { color: #059669; }
+
+        /* Share modal */
+        .share-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .share-modal.active {
+            display: flex;
+        }
+
+        .share-modal-content {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .share-modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .share-options {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .share-option {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .share-option:hover {
+            transform: scale(1.1);
+        }
+
+        .share-option.copy { background: #f3f4f6; }
+        .share-option.twitter { background: #1da1f2; }
+        .share-option.facebook { background: #4267b2; }
+
+        .share-close {
+            padding: 10px 24px;
+            font-size: 14px;
+            color: #666;
+            background: transparent;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .copy-notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a1a;
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1001;
+        }
+
+        .copy-notification.show {
+            opacity: 1;
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+                align-items: flex-start;
+            }
+
+            .quiz-container {
+                border-radius: 0;
+                min-height: 100vh;
+                box-shadow: none;
+            }
+
+            .intro-screen,
+            .question-screen,
+            .results-screen {
+                min-height: calc(100vh - 40px);
+            }
+
+            .intro-title {
+                font-size: 24px;
+            }
+
+            .question-text {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <!-- Intro Screen -->
+        <div id="intro" class="screen intro-screen active">
+            <div class="logo">☕</div>
+            <h1 class="intro-title">Discover Your Coffee Personality</h1>
+            <p class="intro-tagline">5 quick questions, no wrong answers—just you.</p>
+            <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+        </div>
+
+        <!-- Question Screen -->
+        <div id="question" class="screen question-screen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Question 1 of 5</div>
+            <h2 class="question-text" id="questionText"></h2>
+            <div class="answers" id="answers"></div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results" class="screen results-screen">
+            <div class="result-header" id="resultHeader">
+                <span class="personality-icon" id="personalityIcon"></span>
+                <h2 class="personality-name" id="personalityName"></h2>
+                <p class="personality-tagline" id="personalityTagline"></p>
+            </div>
+            <p class="result-description" id="resultDescription"></p>
+            <div class="drinks-section">
+                <div class="drinks-title">Your Drinks</div>
+                <ul class="drinks-list" id="drinksList"></ul>
+            </div>
+            <div class="discovery-section">
+                <div class="discovery-label">Your Next Discovery</div>
+                <p class="discovery-text" id="discoveryText"></p>
+            </div>
+            <div class="result-actions">
+                <button class="share-btn" onclick="openShareModal()">Share Your Result</button>
+                <button class="retake-btn" onclick="retakeQuiz()">Retake Quiz</button>
+            </div>
+            <div class="quiz-stats" id="quizStats"></div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="share-modal" id="shareModal">
+        <div class="share-modal-content">
+            <h3 class="share-modal-title">Share Your Coffee Personality</h3>
+            <div class="share-options">
+                <button class="share-option copy" onclick="copyResult()" title="Copy to clipboard">📋</button>
+                <button class="share-option twitter" onclick="shareTwitter()" title="Share on Twitter">𝕏</button>
+                <button class="share-option facebook" onclick="shareFacebook()" title="Share on Facebook">f</button>
+            </div>
+            <button class="share-close" onclick="closeShareModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Copy Notification -->
+    <div class="copy-notification" id="copyNotification">Copied to clipboard!</div>
+
+    <script>
+        // =============================================
+        // QUIZ DATA
+        // =============================================
+
+        const personalities = {
+            boldExplorer: {
+                name: "Bold Explorer",
+                icon: "🧭",
+                tagline: "Life's too short for boring coffee.",
+                description: "You're the one who asks \"what's new?\" before looking at the menu. Adventure calls to you, whether it's a single-origin from a farm you can't pronounce or a brewing method you've never tried. You don't just drink coffee—you experience it. Your barista knows you by your curiosity, not your \"usual.\"",
+                drinks: ["Double espresso", "Dark roast pour-over", "Seasonal single origin"],
+                discovery: "Ask your barista about this month's limited release—they've been waiting for someone to ask."
+            },
+            smoothOperator: {
+                name: "Smooth Operator",
+                icon: "☕",
+                tagline: "Refined taste, effortless style.",
+                description: "You've mastered the art of savoring the moment. While others rush, you appreciate the ritual—the aroma, the first sip, the way a well-made drink can turn an ordinary morning into something special. You know what you like, and you like it done right. Consistency is your love language.",
+                drinks: ["Flat white", "Cold brew (black)", "Americano"],
+                discovery: "Try our house blend as a cortado—the same smooth notes in a bolder, smaller form."
+            },
+            sweetEscape: {
+                name: "Sweet Escape",
+                icon: "🧁",
+                tagline: "Coffee is a treat, not a chore.",
+                description: "For you, a coffee run is a little moment of joy in the day. You're not afraid to admit you like your drinks delicious first and caffeinated second. Whether it's a seasonal special or your go-to comfort order, every cup feels like a small celebration. Life has enough bitter—your coffee doesn't have to be.",
+                drinks: ["Caramel macchiato", "Mocha", "Seasonal flavored latte"],
+                discovery: "Our vanilla oat latte with a honey drizzle—sweet, cozy, and made for you."
+            },
+            earlyRiser: {
+                name: "Early Riser",
+                icon: "⚡",
+                tagline: "First in, fully charged.",
+                description: "You're the one who makes things happen before most people hit snooze. Your coffee isn't a luxury—it's launch fuel. Efficient, reliable, ready to go. You appreciate a drink that respects your time and gets the job done. No fuss, just results. Your morning ritual is optimized, and so is your order.",
+                drinks: ["Red-eye (coffee + espresso)", "Large dark roast", "Triple shot anything"],
+                discovery: "Grab a breakfast sandwich with your usual—we'll have you out the door in 3 minutes flat."
+            },
+            cozyRegular: {
+                name: "Cozy Regular",
+                icon: "🏠",
+                tagline: "Your local, your people, your place.",
+                description: "Basecamp isn't just where you get coffee—it's part of your routine, your community, your comfort zone. You know the baristas' names, you have your spot, and your \"usual\" is ready before you order. For you, the best part of the coffee isn't just the drink—it's the feeling of coming home.",
+                drinks: ["Your usual (medium roast)", "House drip with room", "Whatever's comfortable"],
+                discovery: "Bring a friend and introduce them to your favorite spot—we'll make them feel at home too."
+            }
+        };
+
+        const questions = [
+            {
+                text: "It's Saturday morning. What's your coffee vibe?",
+                answers: [
+                    { text: "Something new—surprise me", personalities: ["boldExplorer"] },
+                    { text: "My perfect cup, made just right", personalities: ["smoothOperator"] },
+                    { text: "Something sweet and comforting", personalities: ["sweetEscape"] },
+                    { text: "Strong and fast—I've got plans", personalities: ["earlyRiser"] },
+                    { text: "Same thing, same spot, same joy", personalities: ["cozyRegular"] }
+                ]
+            },
+            {
+                text: "Your friend asks for a coffee recommendation. You say:",
+                answers: [
+                    { text: "\"You HAVE to try this new single origin\"", personalities: ["boldExplorer"] },
+                    { text: "\"Get the flat white—trust me\"", personalities: ["smoothOperator"] },
+                    { text: "\"The caramel thing is amazing\"", personalities: ["sweetEscape"] },
+                    { text: "\"Whatever has the most caffeine\"", personalities: ["earlyRiser"] },
+                    { text: "\"Come to my spot, I'll show you\"", personalities: ["cozyRegular"] }
+                ]
+            },
+            {
+                text: "What matters most in a coffee shop?",
+                answers: [
+                    { text: "Interesting beans and brewing options", personalities: ["boldExplorer"] },
+                    { text: "Consistent, quality drinks every time", personalities: ["smoothOperator"] },
+                    { text: "Creative drinks and tasty treats", personalities: ["sweetEscape"] },
+                    { text: "Speed and efficiency", personalities: ["earlyRiser"] },
+                    { text: "Friendly faces and a welcoming vibe", personalities: ["cozyRegular"] }
+                ]
+            },
+            {
+                text: "Pick a flavor profile:",
+                answers: [
+                    { text: "Complex and surprising", personalities: ["boldExplorer"] },
+                    { text: "Balanced and refined", personalities: ["smoothOperator"] },
+                    { text: "Sweet and indulgent", personalities: ["sweetEscape"] },
+                    { text: "Bold and strong", personalities: ["earlyRiser"] },
+                    { text: "Familiar and comforting", personalities: ["cozyRegular"] }
+                ]
+            },
+            {
+                text: "Finish this sentence: Coffee is...",
+                answers: [
+                    { text: "An adventure waiting to happen", personalities: ["boldExplorer"] },
+                    { text: "A ritual worth perfecting", personalities: ["smoothOperator"] },
+                    { text: "A little daily treat", personalities: ["sweetEscape"] },
+                    { text: "Essential fuel for life", personalities: ["earlyRiser"] },
+                    { text: "Better with good company", personalities: ["cozyRegular"] }
+                ]
+            }
+        ];
+
+        // =============================================
+        // QUIZ STATE
+        // =============================================
+
+        let currentQuestion = 0;
+        let scores = {
+            boldExplorer: 0,
+            smoothOperator: 0,
+            sweetEscape: 0,
+            earlyRiser: 0,
+            cozyRegular: 0
+        };
+        let answers = [];
+        let resultPersonality = null;
+
+        // =============================================
+        // API CONFIGURATION
+        // =============================================
+
+        const API_CONFIG = {
+            baseUrl: 'http://localhost:3000/v1',
+            endpoints: {
+                submit: '/quiz/submit',
+                results: '/quiz/results',
+                stats: '/quiz/stats'
+            },
+            timeout: 10000
+        };
+
+        // =============================================
+        // QUIZ FUNCTIONS
+        // =============================================
+
+        function startQuiz() {
+            // Reset state
+            currentQuestion = 0;
+            scores = {
+                boldExplorer: 0,
+                smoothOperator: 0,
+                sweetEscape: 0,
+                earlyRiser: 0,
+                cozyRegular: 0
+            };
+            answers = [];
+            resultPersonality = null;
+
+            showScreen('question');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const question = questions[currentQuestion];
+
+            // Update progress
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            document.getElementById('progressText').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+
+            // Update question text
+            document.getElementById('questionText').textContent = question.text;
+
+            // Render answers
+            const answersContainer = document.getElementById('answers');
+            answersContainer.innerHTML = '';
+
+            question.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer.text;
+                btn.onclick = () => selectAnswer(index);
+                answersContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(answerIndex) {
+            const question = questions[currentQuestion];
+            const answer = question.answers[answerIndex];
+
+            // Add visual feedback
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            buttons[answerIndex].classList.add('selected');
+
+            // Update scores
+            answer.personalities.forEach(personality => {
+                scores[personality]++;
+            });
+
+            // Store answer
+            answers.push(answerIndex);
+
+            // Short delay for visual feedback, then advance
+            setTimeout(() => {
+                currentQuestion++;
+
+                if (currentQuestion < questions.length) {
+                    renderQuestion();
+                } else {
+                    calculateResult();
+                }
+            }, 300);
+        }
+
+        function calculateResult() {
+            // Find personality with highest score
+            let maxScore = 0;
+            let winner = 'cozyRegular';
+
+            for (const [personality, score] of Object.entries(scores)) {
+                if (score > maxScore) {
+                    maxScore = score;
+                    winner = personality;
+                } else if (score === maxScore) {
+                    // Tie-breaker: use Q4 answer (flavor preference)
+                    const q4Answer = answers[3];
+                    const q4Personalities = questions[3].answers[q4Answer].personalities;
+                    if (q4Personalities.includes(personality)) {
+                        winner = personality;
+                    }
+                }
+            }
+
+            resultPersonality = winner;
+            showResults();
+            submitToAPI();
+        }
+
+        function showResults() {
+            const personality = personalities[resultPersonality];
+
+            // Update results screen
+            document.getElementById('resultHeader').className = `result-header personality-${resultPersonality}`;
+            document.getElementById('personalityIcon').textContent = personality.icon;
+            document.getElementById('personalityName').textContent = personality.name;
+            document.getElementById('personalityTagline').textContent = personality.tagline;
+            document.getElementById('resultDescription').textContent = personality.description;
+            document.getElementById('discoveryText').textContent = personality.discovery;
+
+            // Render drinks list
+            const drinksList = document.getElementById('drinksList');
+            drinksList.innerHTML = '';
+            personality.drinks.forEach(drink => {
+                const li = document.createElement('li');
+                li.textContent = drink;
+                drinksList.appendChild(li);
+            });
+
+            showScreen('results');
+        }
+
+        function retakeQuiz() {
+            showScreen('intro');
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // =============================================
+        // API FUNCTIONS
+        // =============================================
+
+        async function submitToAPI() {
+            try {
+                const payload = {
+                    memberId: 'anonymous-' + Date.now(),
+                    personality: resultPersonality,
+                    answers: answers,
+                    timestamp: new Date().toISOString()
+                };
+
+                const response = await fetch(`${API_CONFIG.baseUrl}${API_CONFIG.endpoints.submit}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    updateQuizStats(data.totalQuizTakers);
+                }
+            } catch (error) {
+                console.log('API submission failed (server may be offline):', error.message);
+            }
+        }
+
+        function updateQuizStats(totalTakers) {
+            if (totalTakers) {
+                document.getElementById('quizStats').textContent =
+                    `Join ${totalTakers.toLocaleString()} other coffee lovers who've discovered their personality`;
+            }
+        }
+
+        // =============================================
+        // SHARE FUNCTIONS
+        // =============================================
+
+        function openShareModal() {
+            document.getElementById('shareModal').classList.add('active');
+        }
+
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.remove('active');
+        }
+
+        function getShareText() {
+            const personality = personalities[resultPersonality];
+            return `I'm a ${personality.name}! ${personality.icon} "${personality.tagline}" Discover your coffee personality at Basecamp Rewards.`;
+        }
+
+        function copyResult() {
+            const text = getShareText();
+            navigator.clipboard.writeText(text).then(() => {
+                showCopyNotification();
+                closeShareModal();
+            });
+        }
+
+        function showCopyNotification() {
+            const notification = document.getElementById('copyNotification');
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        function shareTwitter() {
+            const text = encodeURIComponent(getShareText());
+            window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
+            closeShareModal();
+        }
+
+        function shareFacebook() {
+            const text = encodeURIComponent(getShareText());
+            window.open(`https://www.facebook.com/sharer/sharer.php?quote=${text}`, '_blank');
+            closeShareModal();
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('shareModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeShareModal();
+            }
+        });
+
+        // Keyboard support for modal
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && document.getElementById('shareModal').classList.contains('active')) {
+                closeShareModal();
+            }
+        });
+    </script>
+</body>
+</html>
